@@ -504,3 +504,510 @@
               },
               "filter": {
                 "name": "modifyScheduledVisit",
+                "conditions": [
+                  [
+                    {
+                      "a": "{{1.message.toolCalls[].function.name}}",
+                      "b": "modifyScheduledVisit",
+                      "o": "text:equal"
+                    }
+                  ]
+                ]
+              },
+              "mapper": {
+                "ca": "",
+                "qs": [
+                  {
+                    "name": "attendeeName",
+                    "value": "{{24.CustomerName}}"
+                  },
+                  {
+                    "name": "attendeeEmail",
+                    "value": "{{24.CustomerEmail}}"
+                  }
+                ],
+                "url": "https://api.cal.com/v2/bookings",
+                "gzip": true,
+                "method": "get",
+                "headers": [
+                  {
+                    "name": "cal-api-version",
+                    "value": "2024-08-13"
+                  }
+                ],
+                "timeout": "",
+                "useMtls": false,
+                "bodyType": "",
+                "serializeUrl": false,
+                "shareCookies": false,
+                "parseResponse": true,
+                "followRedirect": true,
+                "useQuerystring": false,
+                "followAllRedirects": false,
+                "rejectUnauthorized": true
+              },
+              "metadata": {
+                "designer": {
+                  "x": 752,
+                  "y": 894
+                }
+              }
+            },
+            {
+              "id": 37,
+              "module": "builtin:BasicFeeder",
+              "version": 1,
+              "parameters": {},
+              "mapper": {
+                "array": "{{26.data.data}}"
+              },
+              "metadata": {
+                "designer": {
+                  "x": 1121,
+                  "y": 897
+                }
+              }
+            },
+            {
+              "id": 28,
+              "module": "http:ActionSendDataAPIKeyAuth",
+              "version": 3,
+              "parameters": {
+                "handleErrors": false,
+                "useNewZLibDeCompress": true
+              },
+              "filter": {
+                "name": "",
+                "conditions": [
+                  [
+                    {
+                      "a": "{{37.status}}",
+                      "b": "accepted",
+                      "o": "text:equal"
+                    }
+                  ]
+                ]
+              },
+              "mapper": {
+                "ca": "",
+                "qs": [],
+                "url": "https://api.cal.com/v2/bookings/{{37.uid}}/reschedule",
+                "data": "{\n  \"start\": \"{{24.RequestedNewTime}}\"\n}",
+                "gzip": true,
+                "method": "post",
+                "headers": [
+                  {
+                    "name": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "name": "cal-api-version",
+                    "value": "2024-08-13"
+                  }
+                ],
+                "timeout": "",
+                "useMtls": false,
+                "bodyType": "raw",
+                "contentType": "application/json",
+                "serializeUrl": false,
+                "shareCookies": false,
+                "parseResponse": true,
+                "followRedirect": true,
+                "useQuerystring": false,
+                "followAllRedirects": false,
+                "rejectUnauthorized": true
+              },
+              "metadata": {
+                "designer": {
+                  "x": 1466,
+                  "y": 902
+                }
+              }
+            },
+            {
+              "id": 29,
+              "module": "google-email:sendAnEmail",
+              "version": 4,
+              "parameters": {},
+              "mapper": {
+                "to": [
+                  "{{24.CustomerEmail}}"
+                ],
+                "subject": "{{24.CustomerName}}- Rescheduled Appointment Date",
+                "bodyType": "collection",
+                "contents": [
+                  {
+                    "text": "Hi {{24.CustomerName}},\n\nYou appointment has been rescheduled to {{formatDate(24.RequestedNewTime; \"MM/DD/YY hh:mm A\")}}.\n\nThank you,",
+                    "image": {}
+                  }
+                ]
+              },
+              "metadata": {
+                "designer": {
+                  "x": 1768,
+                  "y": 902
+                }
+              }
+            },
+            {
+              "id": 30,
+              "module": "gateway:WebhookRespond",
+              "version": 1,
+              "parameters": {},
+              "mapper": {
+                "body": "{\n     \"results\": [\n       {\n         \"toolCallId\": \"{{1.message.toolCalls[].id}}\",\n         \"result\": \"Your appointment has been updated, and a confirmation email has been sent to your inbox.\"\n       }\n     ]\n   }",
+                "status": "200",
+                "headers": []
+              },
+              "metadata": {
+                "designer": {
+                  "x": 2081,
+                  "y": 897
+                }
+              }
+            }
+          ]
+        },
+        {
+          "flow": [
+            {
+              "id": 31,
+              "module": "http:ActionSendDataAPIKeyAuth",
+              "version": 3,
+              "parameters": {
+                "handleErrors": false,
+                "useNewZLibDeCompress": true
+              },
+              "filter": {
+                "name": "VoidScheduledVisit",
+                "conditions": [
+                  [
+                    {
+                      "a": "{{1.message.toolCalls[].function.name}}",
+                      "b": "VoidScheduledVisit",
+                      "o": "text:equal"
+                    }
+                  ]
+                ]
+              },
+              "mapper": {
+                "ca": "",
+                "qs": [
+                  {
+                    "name": "attendeeName",
+                    "value": "{{24.CustomerName}}"
+                  },
+                  {
+                    "name": "attendeeEmail",
+                    "value": "{{24.CustomerEmail}}"
+                  }
+                ],
+                "url": "https://api.cal.com/v2/bookings",
+                "gzip": true,
+                "method": "get",
+                "headers": [
+                  {
+                    "name": "cal-api-version",
+                    "value": "2024-08-13"
+                  }
+                ],
+                "timeout": "",
+                "useMtls": false,
+                "bodyType": "",
+                "serializeUrl": false,
+                "shareCookies": false,
+                "parseResponse": true,
+                "followRedirect": true,
+                "useQuerystring": false,
+                "followAllRedirects": false,
+                "rejectUnauthorized": true
+              },
+              "metadata": {
+                "designer": {
+                  "x": 378,
+                  "y": 1649
+                }
+              }
+            },
+            {
+              "id": 38,
+              "module": "builtin:BasicFeeder",
+              "version": 1,
+              "parameters": {},
+              "mapper": {
+                "array": "{{31.data.data}}"
+              },
+              "metadata": {
+                "designer": {
+                  "x": 1067,
+                  "y": 1672
+                }
+              }
+            },
+            {
+              "id": 34,
+              "module": "http:ActionSendDataAPIKeyAuth",
+              "version": 3,
+              "parameters": {
+                "handleErrors": false,
+                "useNewZLibDeCompress": true
+              },
+              "filter": {
+                "name": "",
+                "conditions": [
+                  [
+                    {
+                      "a": "{{38.status}}",
+                      "b": "accepted",
+                      "o": "text:equal"
+                    }
+                  ]
+                ]
+              },
+              "mapper": {
+                "ca": "",
+                "qs": [],
+                "url": "https://api.cal.com/v2/bookings/{{38.uid}}/cancel",
+                "data": "{\n  \"cancellationReason\": \"User requested cancellation\",\n  \"cancelSubsequentBookings\": true\n}",
+                "gzip": true,
+                "method": "post",
+                "headers": [
+                  {
+                    "name": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "name": "cal-api-version",
+                    "value": "2026-02-25"
+                  }
+                ],
+                "timeout": "",
+                "useMtls": false,
+                "bodyType": "raw",
+                "contentType": "application/json",
+                "serializeUrl": false,
+                "shareCookies": false,
+                "parseResponse": true,
+                "followRedirect": true,
+                "useQuerystring": false,
+                "followAllRedirects": false,
+                "rejectUnauthorized": true
+              },
+              "metadata": {
+                "designer": {
+                  "x": 1466,
+                  "y": 1681
+                }
+              }
+            },
+            {
+              "id": 35,
+              "module": "google-email:sendAnEmail",
+              "version": 4,
+              "parameters": {},
+              "mapper": {
+                "to": [
+                  "{{24.CustomerEmail}}"
+                ],
+                "subject": "{{24.CustomerName}}- Cancelled Appointment Update",
+                "bodyType": "collection",
+                "contents": [
+                  {
+                    "text": "Hi {{24.CustomerName}},\n\nYour appointment has been successfully cancelled.\n\nThank you,",
+                    "image": {}
+                  }
+                ]
+              },
+              "metadata": {
+                "designer": {
+                  "x": 1844,
+                  "y": 1673
+                }
+              }
+            },
+            {
+              "id": 36,
+              "module": "gateway:WebhookRespond",
+              "version": 1,
+              "parameters": {},
+              "mapper": {
+                "body": "{\n     \"results\": [\n       {\n         \"toolCallId\": \"{{1.message.toolCalls[].id}}\",\n         \"result\": \"Appointment cancelled. A confirmation has been emailed to you.\"\n       }\n     ]\n   }",
+                "status": "200",
+                "headers": []
+              },
+              "metadata": {
+                "designer": {
+                  "x": 2202,
+                  "y": 1661
+                }
+              }
+            }
+          ]
+        },
+        {
+          "flow": [
+            {
+              "id": 57,
+              "module": "stripe:makeAnApiCall",
+              "version": 1,
+              "parameters": {},
+              "filter": {
+                "name": "ProcessClientPayment",
+                "conditions": [
+                  [
+                    {
+                      "a": "{{1.message.toolCalls[].function.name}}",
+                      "b": "ProcessClientPayment",
+                      "o": "text:equal"
+                    }
+                  ]
+                ]
+              },
+              "mapper": {
+                "qs": [
+                  {
+                    "key": "currency",
+                    "value": "usd"
+                  },
+                  {
+                    "key": "unit_amount",
+                    "value": "{{1.message.toolCalls[].function.arguments.PaymentTotal * 100}}"
+                  },
+                  {
+                    "key": "product_data[name]",
+                    "value": "{{1.message.toolCalls[].function.arguments.TransactionDescription}}"
+                  },
+                  {
+                    "key": "one_time",
+                    "value": ""
+                  }
+                ],
+                "url": "/v1/prices",
+                "body": "",
+                "method": "POST",
+                "headers": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/x-www-form-urlencoded"
+                  }
+                ]
+              },
+              "metadata": {
+                "designer": {
+                  "x": 676,
+                  "y": 1291
+                }
+              }
+            },
+            {
+              "id": 58,
+              "module": "stripe:makeAnApiCall",
+              "version": 1,
+              "parameters": {},
+              "mapper": {
+                "qs": [
+                  {
+                    "key": "line_items[0][price]",
+                    "value": "{{57.body.id}}"
+                  },
+                  {
+                    "key": "line_items[0][quantity]",
+                    "value": "1"
+                  }
+                ],
+                "url": "/v1/payment_links",
+                "body": "",
+                "method": "POST",
+                "headers": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/x-www-form-urlencoded"
+                  }
+                ]
+              },
+              "metadata": {
+                "designer": {
+                  "x": 1080,
+                  "y": 1280
+                }
+              }
+            },
+            {
+              "id": 59,
+              "module": "google-email:sendAnEmail",
+              "version": 4,
+              "parameters": {},
+              "mapper": {
+                "to": [
+                  "{{24.CustomerEmail}}"
+                ],
+                "subject": "{{24.CustomerName}}- Pay Before Your Appointment & Save Time",
+                "bodyType": "collection",
+                "contents": [
+                  {
+                    "text": "Hi {{24.CustomerName}},\n\nPay online to save time for your {{24.TransactionDescription}} appointment: {{58.body.url}}\n\nThank you,",
+                    "image": {}
+                  }
+                ]
+              },
+              "metadata": {
+                "designer": {
+                  "x": 1416,
+                  "y": 1292
+                }
+              }
+            },
+            {
+              "id": 60,
+              "module": "gateway:WebhookRespond",
+              "version": 1,
+              "parameters": {},
+              "mapper": {
+                "body": "{\n   \"results\": [\n       {\n          \"toolCallId\": \"{{1.message.toolCalls[].id}}\",\n          \"result\": \"Payment link sent\"\n       }\n   ]\n}",
+                "status": "200",
+                "headers": []
+              },
+              "metadata": {
+                "designer": {
+                  "x": 1766,
+                  "y": 1301
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "metadata": {
+    "instant": true,
+    "version": 1,
+    "scenario": {
+      "roundtrips": 1,
+      "maxErrors": 3,
+      "autoCommit": true,
+      "autoCommitTriggerLast": true,
+      "sequential": false,
+      "slots": null,
+      "confidential": false,
+      "dataloss": false,
+      "dlq": true,
+      "freshVariables": false
+    },
+    "designer": {
+      "orphans": []
+    },
+    "notes": [
+      {
+        "moduleIds": [
+          31
+        ],
+        "content": "<p>cancel check the name and email when cancelling</p><p></p>",
+        "isFilterNote": false,
+        "metadata": {
+          "color": "#9138FE"
+        }
+      }
+    ]
+  }
+}
